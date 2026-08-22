@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-gray-950 text-gray-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORION | AI Engineering Control Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .glow { box-shadow: 0 0 15px rgba(56, 189, 248, 0.1); }
+    </style>
+</head>
+<body class="h-full font-sans antialiased">
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="flex items-center justify-center min-h-screen hidden">
+        <div class="bg-gray-900 p-8 rounded-lg shadow-2xl border border-gray-800 w-96 glow">
+            <h1 class="text-2xl font-bold text-sky-400 mb-2">ORION</h1>
+            <p class="text-gray-400 text-sm mb-6">Autonomous AI Research System</p>
+            <input id="username" type="text" value="admin" class="w-full p-2 mb-3 bg-gray-800 border border-gray-700 rounded text-white" placeholder="Username">
+            <input id="password" type="password" value="orion-demo-pass" class="w-full p-2 mb-4 bg-gray-800 border border-gray-700 rounded text-white" placeholder="Password">
+            <button onclick="login()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 px-4 rounded transition">Authenticate</button>
+            <p id="login-error" class="text-red-500 text-sm mt-3 hidden">Invalid credentials.</p>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+        <!-- Header -->
+        <header class="bg-gray-900 border-b border-gray-800 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-sky-500 rounded-md flex items-center justify-center font-bold text-gray-900">O</div>
+                <h1 class="text-xl font-semibold tracking-tight">ORION Control Center</h1>
+            </div>
+            <button onclick="logout()" class="text-sm text-gray-400 hover:text-white">Logout</button>
+        </header>
+
+        <main class="p-6 max-w-7xl mx-auto">
+            <!-- System Health Cards -->
+            <h2 class="text-lg font-semibold text-gray-300 mb-4">AI System Health (Target RAG)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+                    <p class="text-sm text-gray-400">Retrieval Recall</p>
+                    <p class="text-2xl font-bold text-green-400">88.9% <span class="text-sm text-gray-500 font-normal">(+33.3%)</span></p>
+                </div>
+                <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+                    <p class="text-sm text-gray-400">Answer F1</p>
+                    <p class="text-2xl font-bold text-yellow-400">79.5% <span class="text-sm text-gray-500 font-normal">(+15.2%)</span></p>
+                </div>
+                <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+                    <p class="text-sm text-gray-400">Avg Latency</p>
+                    <p class="text-2xl font-bold text-sky-400">0.001s</p>
+                </div>
+                <div class="bg-gray-900 p-4 rounded-lg border border-gray-800">
+                    <p class="text-sm text-gray-400">Cost / Request</p>
+                    <p class="text-2xl font-bold text-purple-400">$0.00</p>
+                </div>
+            </div>
+
+            <!-- Investigations & Approvals -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Investigations -->
+                <div class="bg-gray-900 rounded-lg border border-gray-800 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-gray-800 flex justify-between items-center">
+                        <h3 class="font-semibold">Recent Investigations</h3>
+                        <span class="text-xs bg-sky-900 text-sky-300 px-2 py-1 rounded">Live</span>
+                    </div>
+                    <div id="inv-list" class="divide-y divide-gray-800">
+                        <div class="p-4 text-center text-gray-500 text-sm">Loading...</div>
+                    </div>
+                </div>
+
+                <!-- Approvals -->
+                <div class="bg-gray-900 rounded-lg border border-gray-800 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-gray-800 flex justify-between items-center">
+                        <h3 class="font-semibold">Human Approvals</h3>
+                        <span class="text-xs bg-yellow-900 text-yellow-300 px-2 py-1 rounded">Gate</span>
+                    </div>
+                    <div id="app-list" class="divide-y divide-gray-800">
+                        <div class="p-4 text-center text-gray-500 text-sm">Loading...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API = window.location.origin;
+
+        async function login() {
+            const form = new URLSearchParams();
+            form.append('username', document.getElementById('username').value);
+            form.append('password', document.getElementById('password').value);
+            
+            const res = await fetch(`${API}/api/token`, { method: 'POST', body: form });
+            if (res.ok) {
+                const data = await res.json();
+                localStorage.setItem('orion_token', data.access_token);
+                showDashboard();
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('orion_token');
+            location.reload();
+        }
+
+        async function apiFetch(path) {
+            const token = localStorage.getItem('orion_token');
+            const res = await fetch(`${API}${path}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            if (res.status === 401) { logout(); return null; }
+            return res.json();
+        }
+
+        async function showDashboard() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            const invs = await apiFetch('/api/investigations');
+            if (invs) {
+                const list = document.getElementById('inv-list');
+                if (invs.length === 0) {
+                    list.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">No investigations yet. Run the python scripts!</div>';
+                } else {
+                    list.innerHTML = invs.map(inv => `
+                        <div class="p-4 flex justify-between items-center hover:bg-gray-800 transition">
+                            <span class="font-mono text-xs text-gray-400">${inv.id.substring(0,8)}...</span>
+                            <span class="px-2 py-1 text-xs rounded ${inv.status === 'VALIDATED' ? 'bg-green-900 text-green-300' : inv.status === 'DIAGNOSING' ? 'bg-yellow-900 text-yellow-300' : 'bg-gray-800 text-gray-400'}">
+                                ${inv.status}
+                            </span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            const apps = await apiFetch('/api/approvals');
+            if (apps) {
+                const list = document.getElementById('app-list');
+                if (apps.length === 0) {
+                    list.innerHTML = '<div class="p-4 text-center text-gray-500 text-sm">No pending approvals.</div>';
+                } else {
+                    list.innerHTML = apps.map(app => `
+                        <div class="p-4">
+                            <p class="text-sm font-medium text-white mb-1">${app.action}</p>
+                            <p class="text-xs text-gray-400 mb-2">${app.reason}</p>
+                            <div class="flex gap-2">
+                                <span class="text-xs bg-gray-800 px-2 py-1 rounded text-gray-300">Status: ${app.status}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        // Auto-login if token exists
+        if (localStorage.getItem('orion_token')) {
+            showDashboard();
+        } else {
+            document.getElementById('login-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

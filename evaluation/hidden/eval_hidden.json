@@ -1,0 +1,6 @@
+[
+  {"id": "hid-001", "question": "Which algorithm is often used as a retrieval baseline?", "ground_truth_answer": "BM25 is a keyword-based retrieval algorithm used as a baseline.", "relevant_docs": ["BM25 is a keyword-based retrieval algorithm often used as a baseline in RAG systems."]},
+  {"id": "hid-002", "question": "What does ORION do to other AI systems?", "ground_truth_answer": "ORION evaluates and improves other AI systems.", "relevant_docs": ["ORION is an autonomous AI research system designed to evaluate and improve other AI systems."]},
+  {"id": "hid-003", "question": "When does an LLM generate unsupported text?", "ground_truth_answer": "Hallucination occurs when an LLM generates text not supported by the context.", "relevant_docs": ["Hallucination occurs when an LLM generates text that is not supported by the provided context."]},
+  {"id": "hid-004", "question": "Which retrieval method uses vector embeddings?", "ground_truth_answer": "Dense retrieval uses vector embeddings.", "relevant_docs": ["Dense retrieval uses vector embeddings to find semantically similar documents."]}
+]
